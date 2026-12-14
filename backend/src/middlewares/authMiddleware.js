@@ -52,6 +52,8 @@ export default async function authMiddleware(req, res, next) {
     }
 
     if (error.name === "JsonWebTokenError") {
+      console.error(error.message);
+
       return res.status(401).json({
         erro: "Token inválido",
       });
