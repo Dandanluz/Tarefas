@@ -199,7 +199,7 @@ export async function updateTarefa(req, res) {
     console.error(error);
 
     return res.status(500).json({
-      erro: "Erro ao atualizar item",
+      erro: "Erro ao atualizar tarefa",
     });
   }
 }
