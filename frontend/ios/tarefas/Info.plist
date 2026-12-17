@@ -37,6 +37,12 @@
           <string>exp+tarefas</string>
         </array>
       </dict>
+      <dict>
+        <key>CFBundleURLSchemes</key>
+        <array>
+          <string>com.googleusercontent.apps.1089087206600-7ue028lnear0j1370ril9dnao101m6kt</string>
+        </array>
+      </dict>
     </array>
     <key>CFBundleVersion</key>
     <string>1</string>

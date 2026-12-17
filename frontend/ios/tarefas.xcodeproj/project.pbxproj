@@ -12,7 +12,7 @@
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
 		F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11748412D0307B40044C1D9 /* AppDelegate.swift */; };
 		F11748442D0307B40044C1D9 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11748432D0307B40044C1D9 /* SceneDelegate.swift */; };
-		34DF2F677B284A6DAFA4A777 /* expo.icon in Resources */ = {isa = PBXBuildFile; fileRef = F7B82D25B134418EBC63F79C /* expo.icon */; };
+		DBF0987DF09647A9B8CD3522 /* expo.icon in Resources */ = {isa = PBXBuildFile; fileRef = B217BCF5BD7A4E46ADDD19B6 /* expo.icon */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -25,7 +25,7 @@
 		F11748412D0307B40044C1D9 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = tarefas/AppDelegate.swift; sourceTree = "<group>"; };
 		F11748432D0307B40044C1D9 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = tarefas/SceneDelegate.swift; sourceTree = "<group>"; };
 		F11748442D0722820044C1D9 /* tarefas-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "tarefas-Bridging-Header.h"; path = "tarefas/tarefas-Bridging-Header.h"; sourceTree = "<group>"; };
-		F7B82D25B134418EBC63F79C /* expo.icon */ = {isa = PBXFileReference; name = "expo.icon"; path = "tarefas/expo.icon"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		B217BCF5BD7A4E46ADDD19B6 /* expo.icon */ = {isa = PBXFileReference; name = "expo.icon"; path = "tarefas/expo.icon"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -49,7 +49,7 @@
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */,
-				F7B82D25B134418EBC63F79C /* expo.icon */,
+				B217BCF5BD7A4E46ADDD19B6 /* expo.icon */,
 			);
 			name = tarefas;
 			sourceTree = "<group>";
@@ -112,7 +112,7 @@
 				13B07F8E1A680F5B00A75B9A /* Resources */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				800E24972A6A228C8D4807E9 /* [CP] Copy Pods Resources */,
-				06AD296F91854AF791B3122E /* [Expo Dev Launcher] Strip Local Network Keys for Release */,
+				16179DC1A88440DE8470FC77 /* [Expo Dev Launcher] Strip Local Network Keys for Release */,
 			);
 			buildRules = (
 			);
@@ -162,7 +162,7 @@
 				BB2F792D24A3F905000567C9 /* Expo.plist in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */,
-				34DF2F677B284A6DAFA4A777 /* expo.icon in Resources */,
+				DBF0987DF09647A9B8CD3522 /* expo.icon in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -230,7 +230,7 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-tarefas/Pods-tarefas-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		06AD296F91854AF791B3122E /* [Expo Dev Launcher] Strip Local Network Keys for Release */ = {
+		16179DC1A88440DE8470FC77 /* [Expo Dev Launcher] Strip Local Network Keys for Release */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (

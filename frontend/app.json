@@ -34,6 +34,12 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
+      ],
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.1089087206600-7ue028lnear0j1370ril9dnao101m6kt"
+        }
       ]
     ],
     "experiments": {

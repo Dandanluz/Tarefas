@@ -1,6 +1,6 @@
 import pool from "../config/database.js";
 
-// PUT /users/me
+// PUT /users/:id
 // Atualização do nome e e-mail
 export async function updateUser(req, res) {
   try {
