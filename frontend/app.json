@@ -22,7 +22,7 @@
       "package": "com.danielluz.tarefas"
     },
     "web": {
-      "output": "server",
+      "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
@@ -47,11 +47,7 @@
       "reactCompiler": true
     },
     "extra": {
-      "router": {
-        "asyncRoutes": {
-          "web": true
-        }
-      },
+      "router": {},
       "eas": {
         "projectId": "95295629-ad4c-4439-a016-b8c110521ba5"
       }

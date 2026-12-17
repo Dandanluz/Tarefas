@@ -1,11 +1,11 @@
 import { useState } from "react";
 import {
-    ActivityIndicator,
-    Pressable,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -97,11 +97,12 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: "center", padding: 24 },
   form: { gap: 16 },
-  titulo: { fontSize: 30, fontWeight: "700", marginBottom: 8 },
+  titulo: { color: "#fff", fontSize: 30, fontWeight: "700", marginBottom: 8 },
   input: {
     borderWidth: 1,
     borderColor: "#aab4ae",
     borderRadius: 8,
+    color: "#fff",
     padding: 14,
     fontSize: 16,
   },
