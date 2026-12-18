@@ -1,118 +1,150 @@
-import { useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Botao, Campo, s, useCores } from "@/components/ui";
+import { api, entrar, entrarComIdToken } from "@/services/api";
+import * as google from "@/services/googleAuth";
+import { useEffect, useRef, useState } from "react";
+import { Platform, ScrollView, Text, View } from "react-native";
 
-export default function LoginScreen() {
+export default function Login() {
+  const c = useCores();
+  const [novo, setNovo] = useState(false);
+  const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
-  const [carregando, setCarregando] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
+  const botaoGoogle = useRef<any>(null);
+  const web = Platform.OS === "web";
 
-  async function entrar() {
+  async function comToken(t: string | null) {
+    if (!t) return;
     setErro("");
-
-    if (!email.trim() || !senha) {
-      setErro("Preencha seu email e sua senha.");
-      return;
-    }
-
-    const apiUrl = process.env.EXPO_PUBLIC_API_URL;
-    if (!apiUrl) {
-      setErro("Configure EXPO_PUBLIC_API_URL para conectar ao servidor.");
-      return;
-    }
-
-    setCarregando(true);
+    setOcupado(true);
     try {
-      const resposta = await fetch(`${apiUrl}/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), senha }),
-      });
-
-      const dados = await resposta.json();
-      if (!resposta.ok) {
-        throw new Error(dados.erro ?? "Não foi possível entrar.");
-      }
-
-      // Salve dados.token e dados.refreshToken em armazenamento seguro.
-      // Depois, navegue para a área autenticada.
+      await entrarComIdToken(t);
     } catch (e) {
-      setErro(e instanceof Error ? e.message : "Erro ao conectar ao servidor.");
+      setErro((e as Error).message);
     } finally {
-      setCarregando(false);
+      setOcupado(false);
+    }
+  }
+
+  // Na web o Google desenha o próprio botão.
+  useEffect(() => {
+    if (web && botaoGoogle.current)
+      google
+        .desenharBotaoGoogle(botaoGoogle.current, comToken)
+        .catch((e: Error) => setErro(e.message));
+  }, []);
+
+  async function enviar() {
+    if (!email.trim() || !senha || (novo && !nome.trim()))
+      return setErro("Preencha todos os campos.");
+    setErro("");
+    setOcupado(true);
+    try {
+      if (novo)
+        await api("/auth/register", "POST", {
+          nome: nome.trim(),
+          email: email.trim(),
+          senha,
+        });
+      await entrar(email.trim(), senha);
+    } catch (e) {
+      setErro((e as Error).message);
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  async function googleNativo() {
+    try {
+      await comToken(await google.pedirIdTokenGoogle());
+    } catch (e) {
+      setErro((e as Error).message || "Não foi possível entrar com o Google.");
     }
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.form}>
-        <Text style={styles.titulo}>Entrar</Text>
+    <ScrollView
+      style={{ backgroundColor: c.fundo }}
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={[
+        s.pagina,
+        { flexGrow: 1, justifyContent: "center" },
+      ]}
+    >
+      <Text style={[s.titulo, { color: c.marca, fontSize: 44 }]}>Tarefas</Text>
+      <Text style={{ color: c.suave, fontSize: 16 }}>
+        Seus afazeres e sua agenda no mesmo lugar.
+      </Text>
 
-        <TextInput
-          style={styles.input}
-          placeholder="Email"
-          value={email}
-          onChangeText={setEmail}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoComplete="email"
-        />
-
-        <TextInput
-          style={styles.input}
-          placeholder="Senha"
-          value={senha}
-          onChangeText={setSenha}
-          secureTextEntry
-          autoComplete="current-password"
-        />
-
-        {erro ? <Text style={styles.erro}>{erro}</Text> : null}
-
-        <Pressable
-          style={styles.botao}
-          onPress={entrar}
-          disabled={carregando}
-          accessibilityRole="button"
-        >
-          {carregando ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <Text style={styles.textoBotao}>Entrar</Text>
-          )}
-        </Pressable>
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        <View style={{ flex: 1 }}>
+          <Botao
+            titulo="Entrar"
+            leve={novo}
+            onPress={() => {
+              setNovo(false);
+              setErro("");
+            }}
+          />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Botao
+            titulo="Cadastrar"
+            leve={!novo}
+            onPress={() => {
+              setNovo(true);
+              setErro("");
+            }}
+          />
+        </View>
       </View>
-    </SafeAreaView>
+
+      {novo && (
+        <Campo
+          rotulo="Nome"
+          value={nome}
+          onChangeText={setNome}
+          autoComplete="name"
+        />
+      )}
+      <Campo
+        rotulo="Email"
+        value={email}
+        onChangeText={setEmail}
+        autoCapitalize="none"
+        keyboardType="email-address"
+        autoComplete="email"
+      />
+      <Campo
+        rotulo={novo ? "Senha (mínimo 8 caracteres)" : "Senha"}
+        value={senha}
+        onChangeText={setSenha}
+        secureTextEntry
+        autoComplete={novo ? "new-password" : "current-password"}
+      />
+      {!!erro && <Text style={{ color: c.erro }}>{erro}</Text>}
+      <Botao
+        titulo={novo ? "Criar conta" : "Entrar"}
+        onPress={enviar}
+        disabled={ocupado}
+      />
+
+      <Text style={{ color: c.suave, textAlign: "center" }}>ou</Text>
+      {web ? (
+        <View
+          ref={botaoGoogle}
+          style={{ alignItems: "center", minHeight: 44 }}
+        />
+      ) : (
+        <Botao
+          leve
+          titulo="Continuar com o Google"
+          onPress={googleNativo}
+          disabled={ocupado}
+        />
+      )}
+    </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: "center", padding: 24 },
-  form: { gap: 16 },
-  titulo: { color: "#fff", fontSize: 30, fontWeight: "700", marginBottom: 8 },
-  input: {
-    borderWidth: 1,
-    borderColor: "#aab4ae",
-    borderRadius: 8,
-    color: "#fff",
-    padding: 14,
-    fontSize: 16,
-  },
-  botao: {
-    minHeight: 50,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 8,
-    backgroundColor: "#176b52",
-  },
-  textoBotao: { color: "#fff", fontSize: 16, fontWeight: "600" },
-  erro: { color: "#b42318" },
-});

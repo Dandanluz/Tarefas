@@ -1,18 +1,21 @@
+import { useLogado } from "@/services/api";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { useColorScheme } from "react-native";
 
-import { AnimatedSplashOverlay } from "@/components/animated-icon";
-
+// Sem sessão salva, só existe a tela de login. Com sessão, só as abas.
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-
+  const escuro = useColorScheme() === "dark";
+  const logado = useLogado();
+  if (logado === null) return null;
   return (
-    <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
+    <ThemeProvider value={escuro ? DarkTheme : DefaultTheme}>
       <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="login" />
-        <Stack.Screen name="register" />
-        <Stack.Screen name="(tabs)" />
+        <Stack.Protected guard={logado}>
+          <Stack.Screen name="(tabs)" />
+        </Stack.Protected>
+        <Stack.Protected guard={!logado}>
+          <Stack.Screen name="login" />
+        </Stack.Protected>
       </Stack>
     </ThemeProvider>
   );

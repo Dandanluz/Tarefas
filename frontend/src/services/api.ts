@@ -26,7 +26,7 @@ export const useLogado = () =>
       return () => ouvintes.delete(f);
     },
     () => logado,
-    () => logado,
+    () => null,
   );
 
 async function salvar(t: string | null, r: string | null) {
@@ -35,12 +35,13 @@ async function salvar(t: string | null, r: string | null) {
   await guardar("refresh", r);
   marcar(!!t);
 }
-ler("token")
-  .then((t) => {
-    token = t;
-    marcar(!!t);
-  })
-  .catch(() => marcar(false));
+if (!web || typeof window !== "undefined")
+  ler("token")
+    .then((t) => {
+      token = t;
+      marcar(!!t);
+    })
+    .catch(() => marcar(false));
 
 function enviar(rota: string, method: string, body?: object) {
   if (!URL_API)
@@ -97,4 +98,9 @@ export async function sair() {
     refreshToken: await ler("refresh"),
   }).catch(() => {});
   await salvar(null, null);
+}
+
+export async function entrarComIdToken(idToken: string) {
+  const d = await api("/auth/google", "POST", { idToken });
+  await salvar(d.token, d.refreshToken);
 }

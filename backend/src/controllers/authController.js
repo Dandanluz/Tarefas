@@ -240,3 +240,62 @@ export async function logout(req, res) {
   // Sempre 204, para não revelar se o token existia
   return res.status(204).send();
 }
+
+// POST /auth/google  { idToken }
+// Valida o token do Google, cria a conta se for a primeira vez e abre a sessão.
+export async function loginGoogle(req, res) {
+  try {
+    const { idToken } = req.body;
+    const clientIds = (process.env.GOOGLE_CLIENT_IDS || "")
+      .split(",")
+      .map((id) => id.trim())
+      .filter(Boolean);
+
+    if (typeof idToken !== "string" || !idToken) {
+      return res.status(400).json({ erro: "Informe o idToken do Google" });
+    }
+    if (!clientIds.length) {
+      return res.status(500).json({ erro: "Login com Google não configurado" });
+    }
+
+    const { OAuth2Client } = await import("google-auth-library");
+    const ticket = await new OAuth2Client()
+      .verifyIdToken({ idToken, audience: clientIds })
+      .catch(() => null);
+    const dados = ticket?.getPayload();
+
+    if (!dados?.email || !dados.email_verified) {
+      return res.status(401).json({ erro: "Conta Google inválida" });
+    }
+
+    const email = dados.email.trim().toLowerCase();
+    let { rows } = await pool.query(
+      "SELECT id, nome, email FROM users WHERE email = $1",
+      [email],
+    );
+
+    if (!rows[0]) {
+      // Conta criada pelo Google: a senha é aleatória e nunca é usada.
+      const senhaHash = await bcrypt.hash(
+        crypto.randomBytes(32).toString("hex"),
+        12,
+      );
+      ({ rows } = await pool.query(
+        `INSERT INTO users (nome, email, senha_hash)
+         VALUES ($1, $2, $3) RETURNING id, nome, email`,
+        [(dados.name || email).slice(0, 100), email, senhaHash],
+      ));
+    }
+
+    const user = rows[0];
+    return res.status(200).json({
+      mensagem: "Login realizado com sucesso",
+      usuario: user,
+      token: gerarAccessToken(user.id),
+      refreshToken: await criarRefreshToken(pool, user.id),
+    });
+  } catch (error) {
+    console.error("Erro no login com Google:", error);
+    return res.status(500).json({ erro: "Erro interno ao entrar com Google" });
+  }
+}
